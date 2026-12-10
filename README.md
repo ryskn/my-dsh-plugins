@@ -40,6 +40,7 @@ bundle insert the same row id, so selecting both inserts that row twice.
 | [`@1outres/dsh-plugin-restart`](packages/dsh-plugin-restart)                         | Restart             | `restart`             | Gives Creator sessions a `restart_harness` tool that restarts DeepSeek Harness through the service supervisor and resumes the session that asked.                                                                                           |
 | [`@1outres/dsh-plugin-scratchpad`](packages/dsh-plugin-scratchpad)                   | Scratchpad          | `scratchpad`          | Opens a session in a new empty directory registered as its own workspace, for work outside any repository; archiving moves the directory aside.                                                                                             |
 | [`@1outres/dsh-plugin-task-board`](packages/dsh-plugin-task-board)                   | Task board          | `task-board`          | Adds a task board to each project. `/task` sends a card to the agent, and the agent comments on the card and moves it with the `task_board` tool. Worktree sessions share the main checkout's board.                                        |
+| [`@1outres/dsh-plugin-workspace-picker`](packages/dsh-plugin-workspace-picker)       | Workspace picker    | `workspace-picker`    | Replaces the new session workspace menu with a searchable one: favorites and recent workspaces first, each row with its folder, and folders added by typing a path with completion.                                                         |
 
 Row ids are the configuration namespaces. Disable a plugin by setting `disabled: true` on its row in the profile patch, or uninstall the bundle. Each plugin package name in the table is also the install spec for that plugin alone.
 
@@ -95,9 +96,21 @@ To try the working tree against a live profile, link the package instead of
 publishing:
 
 ```sh
-dsh plugin add link:$PWD/packages/dsh-plugins            # every plugin
+pnpm link-profile web                                    # every plugin
 dsh plugin add link:$PWD/packages/dsh-plugin-notify      # just one
 ```
+
+`pnpm link-profile <profile>` runs
+`dsh plugin --profile <profile> add link:$PWD/packages/dsh-plugins link:$PWD`
+and refuses a profile name that is not a plain directory name. The second link,
+the checkout root, matters as much as the first: DSH sends an import of a
+`@deepseek-ai/*` package to its own installation only for files under a linked
+directory. The plugins live in the `packages/dsh-plugin-*` directories beside
+the `packages/dsh-plugins` bundle, so without the root they load the
+repository's own copies of those packages. Two copies of a package such as
+`@deepseek-ai/dsh-scope` do not share their state, and tool scoping then breaks
+in ways that look unrelated: tool hooks run for every agent, and a vault guard
+can block every bash call.
 
 Rebuilding `lib/client.js` is enough for the open page to hot-swap the plugin
 (the client HMR watcher polls the artifact); host-half changes need a profile
@@ -136,6 +149,10 @@ these rules, so `pnpm test` fails when a plugin drifts:
 - **Manifest.** Every package exports `./locale/*.json` and `./icon`, lists
   them in `files`, ships `LICENSE`, builds in `prepublishOnly`, and asks for
   the same version range of a shared dependency.
+- **DSH imports.** Every `@deepseek-ai/*` package a host source loads at
+  runtime is in `peerDependencies` or `dependencies`. Type-only imports do not
+  count, and neither do the browser, worker and standalone halves: the page
+  module table and the bundler supply those packages.
 
 Each plugin is its own package: the client module loader resolves exactly one
 `exports["./client"]` per package, so separate UI plugins must live in separate
@@ -205,12 +222,17 @@ packages/
   dsh-plugin-restart/     @1outres/dsh-plugin-restart — Creator tool that restarts the Harness and resumes the asking session
   dsh-plugin-scratchpad/  @1outres/dsh-plugin-scratchpad — scratch directories as workspaces
   dsh-plugin-task-board/  @1outres/dsh-plugin-task-board — per-project task board, /task command and task_board tool
+  dsh-plugin-workspace-picker/
+                          @1outres/dsh-plugin-workspace-picker — searchable new session workspace menu
 serial-agent/             dsh-serial-agent — Go daemon that serves client PC serial ports to the remote plugin (Nix flake)
 test/
   packages.test.ts        repository conventions every package follows
+  imports.test.ts         every host source declares the DSH packages it loads
+  link-profile.test.ts    profile name checks and the links to add
   new-plugin.test.ts      plugin generator
 scripts/
   build.mjs               esbuild host/client/standalone build + client wrapper
+  link-profile.mjs        links the bundle and the checkout root into a profile
   new-plugin.mjs          plugin generator
 ```
 
