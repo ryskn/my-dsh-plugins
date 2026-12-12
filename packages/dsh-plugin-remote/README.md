@@ -1,4 +1,4 @@
-# @1outres/dsh-plugin-remote
+# @loutres/dsh-plugin-remote
 
 Works on remote machines over SSH, and on network-device consoles through a
 small serial agent, without installing anything on an SSH host. The agent gets
@@ -15,7 +15,7 @@ Linux/NixOS) that has the console cable plugged in. It dials out to the Harness
 over WebSocket, so no inbound port is opened on the client PC.
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-remote
+dsh plugin add @loutres/dsh-plugin-remote
 ```
 
 ## What it adds
@@ -254,6 +254,8 @@ The settings namespace is `remote`.
   gateway path. A proxy that adds its own login, such as nginx
   `auth_request`, must leave the exact gateway path out of that login: the
   agent sends no browser cookie, and the gateway checks the agent key itself.
+  The Harness Web server admits this one path without a Harness login for the
+  same reason. Every other route keeps its own rule.
 - Encrypted private keys work through their passphrase field; an ssh agent on
   the Host also works.
 - Passwords cannot contain a newline.

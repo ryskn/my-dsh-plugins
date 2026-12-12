@@ -4,7 +4,7 @@ import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
-const SCOPE = "@1outres"
+const SCOPE = "@loutres"
 const BUNDLE_DIRECTORY = "dsh-plugins"
 const REPOSITORY_URL = "git+https://github.com/1outres/my-dsh-plugins.git"
 /** Grey on purpose: the repository test asks for a tile color no other plugin is close to. */
@@ -41,7 +41,7 @@ function manifestOf(packageName, directoryName, name, bundleManifest) {
     license: "MIT",
     publishConfig: { access: "public" },
     engines: bundleManifest.engines,
-    peerDependencies: { "@deepseek-ai/cordis": "~4.1.0", react: "^18.2.0" },
+    peerDependencies: { "@deepseek-ai/cordis": "~4.2.0", react: "^19.3.1" },
     dsh: {
       bundle: { patch: ["./cordis.patch.yml"] },
       client: { platform: "web", inject: ["@deepseek-ai/dsh-client-locale"] },
