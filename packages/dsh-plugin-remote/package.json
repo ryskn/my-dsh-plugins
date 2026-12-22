@@ -1,6 +1,6 @@
 {
   "name": "@loutres/dsh-plugin-remote",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Runs commands, edits files and drives interactive shells on SSH hosts and serial consoles from DeepSeek Harness, with passwords kept out of the chat.",
   "repository": {
     "type": "git",
@@ -39,7 +39,7 @@
     "access": "public"
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.1 <0.4.0",
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0",
     "node": "^24.22.3"
   },
   "dependencies": {

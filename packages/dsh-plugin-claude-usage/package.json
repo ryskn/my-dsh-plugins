@@ -1,6 +1,6 @@
 {
   "name": "@loutres/dsh-plugin-claude-usage",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Shows the remaining Claude subscription usage in the DeepSeek Harness sidebar footer when the claude-subscription plugin is enabled.",
   "repository": {
     "type": "git",
@@ -37,7 +37,7 @@
     "access": "public"
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.1 <0.4.0",
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0",
     "node": "^24.22.3"
   },
   "peerDependencies": {

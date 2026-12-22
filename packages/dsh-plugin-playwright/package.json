@@ -1,6 +1,6 @@
 {
   "name": "@loutres/dsh-plugin-playwright",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Gives each top-level DeepSeek Harness session its own isolated Playwright browser context, with browser automation tools from Playwright MCP.",
   "repository": {
     "type": "git",
@@ -37,7 +37,7 @@
     "access": "public"
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.1 <0.4.0",
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0",
     "node": "^24.22.3"
   },
   "dependencies": {
