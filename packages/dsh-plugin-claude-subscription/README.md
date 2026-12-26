@@ -23,8 +23,7 @@ insert the same `claude-subscription` row.
 
 ## Requirements
 
-- DSH 0.3.0-rc.1 or newer in the 0.3 line. Windows is not
-  supported.
+- DSH `>=0.4.0-alpha.2 <0.5.0-0`. Windows is not supported.
 - The official Claude Code CLI, installed:
 
   ```sh

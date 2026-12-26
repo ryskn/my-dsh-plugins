@@ -5,10 +5,10 @@ export const PLUGIN_ID = "@loutres/dsh-plugin-notify"
 const PUSH_SERVICE = "notifyPush"
 
 /** The Client namespace of the push Remote methods. */
-export const PUSH_NAMESPACE = `remote.${PUSH_SERVICE}`
+export const PUSH_NAMESPACE = `remote:${PUSH_SERVICE}`
 
 /** The Client namespace of the activity Remote stream. */
-export const ACTIVITY_NAMESPACE = `remote.${ACTIVITY_SERVICE}`
+export const ACTIVITY_NAMESPACE = `remote:${ACTIVITY_SERVICE}`
 
 const jsonCodec = {
   mode: "strict" as const,

@@ -79,7 +79,7 @@ function harness(values: Partial<AdvisorFormValues> = {}) {
 
 describe("advisor client half", () => {
   it("declares the services the page needs", () => {
-    expect(inject).toEqual(["slots", "locale", "configForms", "remote", "remote.models"])
+    expect(inject).toEqual(["slots", "locale", "configForms", "remote", "remote:models"])
   })
 
   it("translates the same keys in en and ja", () => {

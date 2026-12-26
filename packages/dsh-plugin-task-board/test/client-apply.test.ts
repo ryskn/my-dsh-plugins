@@ -129,7 +129,7 @@ function harness(): Harness {
     },
     get: (name: string) => {
       if (name === "commandUi") return commandUi
-      if (name === "remote.taskBoard") return taskBoard
+      if (name === "remote:taskBoard") return taskBoard
       return undefined
     },
     inject: (deps: string[], callback: (scope: ClientContext) => void) => {

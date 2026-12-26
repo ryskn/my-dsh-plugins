@@ -54,11 +54,11 @@ A preset is a full copy of a shipped preset, because a preset cannot inherit fro
 
 ## Requirements
 
-- DeepSeek Harness `>=0.3.0-rc.1 <0.4.0-0`. The plugins use the tool
-  registries, the client slot markup and the React 19 client runtime that
-  `0.3.0` ships, so older releases do not work.
-- Node.js 24.22.3 or a newer 24.x release, as DeepSeek Harness 0.3.0-rc.1
-  requires.
+- DeepSeek Harness `>=0.4.0-alpha.2 <0.5.0-0`. The plugins use the session
+  search stream, the list of sessions in the `workspace/session-stop` event,
+  the workspace environments and the `agent/request-finish` event of `0.4.0`,
+  so older releases do not work.
+- Node.js 24.22.3 or a newer 24.x release, as DeepSeek Harness requires.
 - pnpm 12 (the repository pins `pnpm@12.9.0` in `package.json`).
 
 On NixOS, `nix develop` provides Node, pnpm and git:

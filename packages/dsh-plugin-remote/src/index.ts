@@ -101,7 +101,9 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   ctx.on("session/disposed", (session) => {
     void host.disposeSession(session.id)
   })
-  ctx.on("workspace/session-stop", ({ sessionId }) => host.disposeSession(sessionId))
+  ctx.on("workspace/session-stop", async ({ sessionIds }) => {
+    await Promise.all(sessionIds.map((sessionId) => host.disposeSession(sessionId)))
+  })
 
   ctx.effect(
     () => async () => {

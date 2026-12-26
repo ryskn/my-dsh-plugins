@@ -37,7 +37,9 @@ describe("freehand preset", () => {
       "command-goal",
       "tool-goal",
       "compaction",
-      "delegation",
+      "tool-subagent-control",
+      "tool-subagent",
+      "tool-subagent-fork",
       "tool-ask-user",
       "tool-todo",
       "tool-web",
@@ -57,6 +59,7 @@ describe("freehand preset", () => {
       "persona",
       "agent-instructions",
       "time-context",
+      "progress-updates",
     ]) {
       expect(ids).not.toContain(id)
     }
@@ -91,63 +94,38 @@ describe("freehand preset", () => {
     })
   })
 
-  it("mounts the delegation group of the standard preset", () => {
-    expect(rowOf(rows(), "delegation")).toMatchObject({
-      group: true,
-      isolate: { workflowEngine: true },
-      config: [
-        { id: "tool-subagent-control", config: { interrupt: false } },
-        {
-          id: "tool-subagent",
-          config: {
-            provider: "spawn",
-            toolName: "subagent",
-            modelSelection: true,
-            modelDiscovery: true,
-            agentPreset: "standard",
-            allowedAgentPresets: ["standard", "freehand"],
-          },
-        },
-        { id: "tool-subagent-fork", config: { provider: "fork", toolName: "subagent_fork" } },
-        { id: "workflow-ptc", config: { provider: "spawn" } },
-        { id: "tool-workflow" },
-      ],
+  it("mounts the subagent tools of the standard preset", () => {
+    expect(rowOf(rows(), "tool-subagent-control")).toMatchObject({ config: { interrupt: false } })
+    expect(rowOf(rows(), "tool-subagent")).toMatchObject({
+      config: {
+        provider: "spawn",
+        toolName: "subagent",
+        modelSelection: true,
+        modelDiscovery: true,
+        agentPreset: "standard",
+        allowedAgentPresets: ["standard", "freehand"],
+      },
+    })
+    expect(rowOf(rows(), "tool-subagent-fork")).toMatchObject({
+      config: { provider: "fork", toolName: "subagent_fork" },
     })
   })
 
+  it("names no package of the removed workflow tool", () => {
+    expect(JSON.stringify(rows())).not.toContain("workflow")
+  })
+
   it("gives a subagent child the configured preset by default", () => {
-    const row = rowOf(
-      presetDefinition(freehandConfig({ childPreset: "fast" })).plugins,
-      "delegation",
-    )
-    expect(row).toMatchObject({
-      config: [
-        { id: "tool-subagent-control" },
-        {
-          id: "tool-subagent",
-          config: {
-            agentPreset: "fast",
-            allowedAgentPresets: ["fast", "freehand"],
-          },
-        },
-        { id: "tool-subagent-fork", config: { provider: "fork", toolName: "subagent_fork" } },
-        { id: "workflow-ptc" },
-        { id: "tool-workflow" },
-      ],
+    const plugins = presetDefinition(freehandConfig({ childPreset: "fast" })).plugins
+    expect(rowOf(plugins, "tool-subagent")).toMatchObject({
+      config: { agentPreset: "fast", allowedAgentPresets: ["fast", "freehand"] },
     })
   })
 
   it("does not repeat freehand when it is the child preset", () => {
-    const row = rowOf(
-      creatorPresetDefinition(freehandConfig({ childPreset: "freehand" })).plugins,
-      "delegation",
-    )
-    const subagent = (row.config as readonly Row[]).find((item) => item.id === "tool-subagent")
-    expect(subagent).toMatchObject({
-      config: {
-        agentPreset: "freehand",
-        allowedAgentPresets: ["freehand"],
-      },
+    const plugins = creatorPresetDefinition(freehandConfig({ childPreset: "freehand" })).plugins
+    expect(rowOf(plugins, "tool-subagent")).toMatchObject({
+      config: { agentPreset: "freehand", allowedAgentPresets: ["freehand"] },
     })
   })
 
@@ -195,7 +173,9 @@ describe("freehand creator preset", () => {
       "command-goal",
       "tool-goal",
       "compaction",
-      "delegation",
+      "tool-subagent-control",
+      "tool-subagent",
+      "tool-subagent-fork",
       "tool-ask-user",
       "tool-todo",
       "tool-web",
@@ -211,7 +191,7 @@ describe("freehand creator preset", () => {
   it("keeps the same configs as the freehand preset", () => {
     expect(rowOf(creatorRows(), "tool-fs")).toEqual(rowOf(rows(), "tool-fs"))
     expect(rowOf(creatorRows(), "compaction")).toEqual(rowOf(rows(), "compaction"))
-    expect(rowOf(creatorRows(), "delegation")).toEqual(rowOf(rows(), "delegation"))
+    expect(rowOf(creatorRows(), "tool-subagent")).toEqual(rowOf(rows(), "tool-subagent"))
     expect(rowOf(creatorRows(), "tool-cordis")).toEqual({
       id: "tool-cordis",
       name: "@deepseek-ai/dsh-tool-cordis",

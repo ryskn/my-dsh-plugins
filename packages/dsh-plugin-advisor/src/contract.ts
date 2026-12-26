@@ -7,7 +7,7 @@ import type {
 } from "@deepseek-ai/dsh-llm"
 import type { SessionId } from "@deepseek-ai/dsh-session"
 
-declare module "@deepseek-ai/dsh-llm" {
+declare module "@deepseek-ai/dsh-llm/types" {
   interface LlmRequestPurposeMap {
     advisor: true
   }

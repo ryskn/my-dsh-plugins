@@ -215,7 +215,7 @@ afterEach(() => {
 
 describe("exa client half", () => {
   it("declares the services the page needs", () => {
-    expect(inject).toEqual(["slots", "locale", "configForms", "remote", "remote.credentials"])
+    expect(inject).toEqual(["slots", "locale", "configForms", "remote", "remote:credentials"])
   })
 
   it("registers dictionaries and the settings section while the exa namespace is served", () => {

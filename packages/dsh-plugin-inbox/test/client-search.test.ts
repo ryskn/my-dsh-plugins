@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { attentionCount, contentQuery, searchRows } from "../src/client/search"
-import type { SessionListState, SessionStatus } from "../src/client/types"
+import { attentionCount, collectHits, contentQuery, searchRows } from "../src/client/search"
+import type { SessionListState, SessionSearchFrame, SessionStatus } from "../src/client/types"
 import type { InboxRow, InboxView } from "../src/client/view-model"
 
 function row(id: string, title: string | null, workspace: string | null = null): InboxRow {
@@ -42,6 +42,38 @@ const VIEW: InboxView = {
   count: 5,
   attention: 0,
 }
+
+async function* framesOf(...frames: SessionSearchFrame[]): AsyncGenerator<SessionSearchFrame> {
+  yield* frames
+}
+
+describe("collectHits", () => {
+  it("joins the batches of one search in their order", async () => {
+    const hits = await collectHits(
+      framesOf(
+        { type: "matches", items: [{ sessionId: "a", snippet: "first" }] },
+        { type: "matches", items: [{ sessionId: "b", snippet: "second" }] },
+        { type: "done", available: true },
+      ),
+    )
+    expect(hits).toEqual([
+      { sessionId: "a", snippet: "first" },
+      { sessionId: "b", snippet: "second" },
+    ])
+  })
+
+  it("refuses a search the Host could not run", async () => {
+    await expect(collectHits(framesOf({ type: "done", available: false }))).rejects.toThrow(
+      "not available",
+    )
+  })
+
+  it("refuses a stream that ends before its done frame", async () => {
+    await expect(
+      collectHits(framesOf({ type: "matches", items: [{ sessionId: "a", snippet: "first" }] })),
+    ).rejects.toThrow("ended")
+  })
+})
 
 describe("searchRows", () => {
   it("lists title and workspace matches in section order, then content matches", () => {

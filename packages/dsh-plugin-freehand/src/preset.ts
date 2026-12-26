@@ -94,40 +94,26 @@ function presetPlugins(
       ],
     },
     {
-      id: "delegation",
-      name: "cordis:group",
-      group: true,
-      isolate: { workflowEngine: true },
-      config: [
-        {
-          id: "tool-subagent-control",
-          name: "@deepseek-ai/dsh-tool-subagent-control",
-          config: { interrupt: false },
-        },
-        {
-          id: "tool-subagent",
-          name: "@deepseek-ai/dsh-tool-subagent",
-          config: {
-            provider: "spawn",
-            toolName: "subagent",
-            modelSelection: true,
-            modelDiscovery: true,
-            agentPreset: config.childPreset,
-            allowedAgentPresets: childPresetChoices(config.childPreset),
-          },
-        },
-        {
-          id: "tool-subagent-fork",
-          name: "@deepseek-ai/dsh-tool-subagent",
-          config: { provider: "fork", toolName: "subagent_fork" },
-        },
-        {
-          id: "workflow-ptc",
-          name: "@deepseek-ai/dsh-workflow-ptc",
-          config: { provider: "spawn" },
-        },
-        { id: "tool-workflow", name: "@deepseek-ai/dsh-tool-workflow" },
-      ],
+      id: "tool-subagent-control",
+      name: "@deepseek-ai/dsh-tool-subagent-control",
+      config: { interrupt: false },
+    },
+    {
+      id: "tool-subagent",
+      name: "@deepseek-ai/dsh-tool-subagent",
+      config: {
+        provider: "spawn",
+        toolName: "subagent",
+        modelSelection: true,
+        modelDiscovery: true,
+        agentPreset: config.childPreset,
+        allowedAgentPresets: childPresetChoices(config.childPreset),
+      },
+    },
+    {
+      id: "tool-subagent-fork",
+      name: "@deepseek-ai/dsh-tool-subagent",
+      config: { provider: "fork", toolName: "subagent_fork" },
     },
     { id: "tool-ask-user", name: "@deepseek-ai/dsh-tool-ask-user" },
     {

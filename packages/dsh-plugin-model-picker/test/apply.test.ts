@@ -158,7 +158,7 @@ function createHarness(
       },
     },
     get: (name: string) =>
-      name === "remote.claudeSubscriptionFastMode" && options.fastMode === true
+      name === "remote:claudeSubscriptionFastMode" && options.fastMode === true
         ? {
             status: async (sessionId: string, model: string) => {
               fastModeStatusCalls.push([sessionId, model])
@@ -172,8 +172,8 @@ function createHarness(
         : undefined,
     inject: (deps: string[], callback: (scope: unknown) => void) => {
       const mounted = new Set(["remote"])
-      if (options.agentTeams === true) mounted.add("remote.agentTeams")
-      if (options.fastMode === true) mounted.add("remote.claudeSubscriptionFastMode")
+      if (options.agentTeams === true) mounted.add("remote:agentTeams")
+      if (options.fastMode === true) mounted.add("remote:claudeSubscriptionFastMode")
       if (!deps.every((dep) => mounted.has(dep))) return
       callback(ctx)
     },
@@ -221,7 +221,7 @@ describe("model-picker client half", () => {
         "configForms",
         "sessions",
         "remote",
-        "remote.session",
+        "remote:session",
       ]),
     )
   })
@@ -293,7 +293,7 @@ describe("model-picker client half", () => {
   })
 
   it("keeps Fast mode out of the seat's required services", () => {
-    expect(inject).not.toContain("remote.claudeSubscriptionFastMode")
+    expect(inject).not.toContain("remote:claudeSubscriptionFastMode")
   })
 
   it("offers no Fast mode switch without the claude-subscription remote face", () => {

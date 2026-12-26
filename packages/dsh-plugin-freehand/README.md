@@ -431,7 +431,7 @@ tool registry root that shows only `bash` in the request, so every other tool
 stays registered for the agent and the bridge reaches it there. MCP server
 tools and resources, `present`, `task_board`, `ask_user_question`, the
 goal tools, the job and schedule tools, the file tools, the browser tools, the
-remote tools, the subagent and workflow tools, the document tools, the
+remote tools, the subagent tools, the document tools, the
 `cordis_inspect_*` tools of the Creator preset, the plugin tools, and the
 person's own plugins are offered this way. Only `bridge.deny` takes names
 away.
@@ -673,9 +673,9 @@ configs, so the bridge can reach the same tools a standard session has. The
 browse rows the freehand preset does not have are left out: `tool-bash` and
 `tool-pwsh` (the freehand `bash` replaces them), the `planning` group (plan
 mode works through a prompt section, and the complete persona removes every
-prompt section), the tool-result pruner, and the persona, agent-instructions
-and time-context rows (the freehand prompt replaces them). The mounted rows
-are:
+prompt section), the tool-result pruner, and the persona, progress-updates,
+agent-instructions and time-context rows (the freehand prompt replaces them).
+The mounted rows are:
 
 - `tool-fs` (`applyPatch: false`)
 - `tool-fs-search` (`sampleOverCapGlobResults: false`)
@@ -686,9 +686,8 @@ are:
 - `command-goal` and `tool-goal`
 - the manual `compaction` group: `compaction-basic` with `auto: false` and
   `command-compact`, in their own realm (no pruner)
-- the `delegation` group: `tool-subagent-control`, `tool-subagent` (with
-  `agentPreset` and `allowedAgentPresets` from `childPreset`),
-  `tool-subagent-fork`, `workflow-ptc` and `tool-workflow`
+- `tool-subagent-control`, `tool-subagent` (with `agentPreset` and
+  `allowedAgentPresets` from `childPreset`) and `tool-subagent-fork`
 - `tool-ask-user`, `tool-todo` (`allowParallelInProgress: true`)
 - `tool-web` (`fetch: true`, `searchTimeoutMs: 60000`)
 - `present`
@@ -783,7 +782,7 @@ A Creator session gets the same first message as a freehand session, and its
 ...
 </environment>
 <harness>
-Current DeepSeek Harness implementation checkout: "/nix/store/...-dsh-0.3.0-rc.5/lib/node_modules/@deepseek-ai/dsh/".
+Current DeepSeek Harness implementation checkout: "/nix/store/...-dsh-0.4.0-rc.1/lib/node_modules/@deepseek-ai/dsh/".
 The checkout location and current working directory are separate values and may differ.
 Current DeepSeek Harness Web GUI URL: "https://dsh.example/".
 You are interacting with the user through this DeepSeek Harness Web GUI.

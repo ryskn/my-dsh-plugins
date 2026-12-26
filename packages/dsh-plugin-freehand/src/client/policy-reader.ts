@@ -62,7 +62,7 @@ export function createPolicySource(
         throw new Error("freehand: the model policy reader is closed")
       }
       unmount = dispose
-      const found = get(`remote.${MODEL_POLICY_SERVICE}`)
+      const found = get(`remote:${MODEL_POLICY_SERVICE}`)
       if (found === undefined) {
         throw new Error(`freehand: remote.${MODEL_POLICY_SERVICE} is not mounted`)
       }

@@ -5,7 +5,7 @@ import { SettingsPage } from "./SettingsPage"
 import type { ClientContext, ExaConfig, WebConfig } from "./types"
 
 /** Cordis services required by the browser half. */
-export const inject = ["slots", "locale", "configForms", "remote", "remote.credentials"]
+export const inject = ["slots", "locale", "configForms", "remote", "remote:credentials"]
 
 /** Browser half: the Exa settings page and its credential state. */
 export function apply(ctx: ClientContext): void {

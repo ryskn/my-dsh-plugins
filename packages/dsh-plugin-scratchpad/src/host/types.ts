@@ -6,8 +6,7 @@
 /** A registered Workspace (`@deepseek-ai/dsh-workspace`). */
 export interface WorkspaceLike {
   readonly id: string
-  /** Canonical directory path. */
-  readonly path: string
+  readonly defaultEnvironmentId: string
   /** Sessions accounted to the Workspace, in display order. */
   readonly sessionIds: readonly string[]
   attachSession(sessionId: string): Promise<void>
@@ -20,6 +19,9 @@ export interface RegistryLike {
   delete(id: string): Promise<boolean>
   /** The registry-global archive set. */
   readonly archivedSessionIds: readonly string[]
+  readonly environments: {
+    mainDirectory(environmentId: string): string
+  }
 }
 
 /** Coarse product classification of a Session (`@deepseek-ai/dsh-session`). */

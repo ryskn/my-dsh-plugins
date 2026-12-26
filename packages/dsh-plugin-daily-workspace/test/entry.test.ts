@@ -2,25 +2,42 @@ import { mkdtemp, realpath, rm, stat } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import type { RegisteredWorkspace } from "../src/contract"
 import { CHECK_INTERVAL_MS } from "../src/host/schedule"
 import { apply, Config, inject, name } from "../src/index"
 
 const FAKE_METHODS = ["Date", "setTimeout", "clearTimeout"] as const
 
+interface HostWorkspace {
+  readonly id: string
+  readonly defaultEnvironmentId: string
+}
+
 interface FakeRegistry {
-  readonly entries: RegisteredWorkspace[]
+  readonly entries: HostWorkspace[]
+  readonly environments: {
+    readonly directories: Map<string, string>
+    mainDirectory(environmentId: string): string
+  }
   readonly created: string[]
   readonly titles: (string | undefined)[]
   listCalls: number
-  list(): readonly RegisteredWorkspace[]
-  create(path: string, title?: string): Promise<RegisteredWorkspace>
+  list(): readonly HostWorkspace[]
+  create(path: string, title?: string): Promise<HostWorkspace>
 }
 
-function createRegistry(entries: RegisteredWorkspace[] = []): FakeRegistry {
+function createRegistry(): FakeRegistry {
   let nextId = 1
+  const directories = new Map<string, string>()
   return {
-    entries,
+    entries: [],
+    environments: {
+      directories,
+      mainDirectory: (environmentId) => {
+        const directory = directories.get(environmentId)
+        if (directory === undefined) throw new Error(`unknown environment ${environmentId}`)
+        return directory
+      },
+    },
     created: [],
     titles: [],
     listCalls: 0,
@@ -30,9 +47,13 @@ function createRegistry(entries: RegisteredWorkspace[] = []): FakeRegistry {
     },
     async create(path: string, title?: string) {
       const canonical = await realpath(path)
-      const existing = this.entries.find((entry) => entry.path === canonical)
+      const existing = this.entries.find(
+        (entry) => directories.get(entry.defaultEnvironmentId) === canonical,
+      )
       if (existing !== undefined) return existing
-      const workspace = { id: `w${nextId++}`, path: canonical }
+      const id = `w${nextId++}`
+      const workspace = { id, defaultEnvironmentId: `env-${id}` }
+      directories.set(workspace.defaultEnvironmentId, canonical)
       this.entries.unshift(workspace)
       this.created.push(path)
       this.titles.push(title)
@@ -119,7 +140,11 @@ describe("daily-workspace host entry", () => {
     expect(h.registry.created).toEqual([join(root, "2026"), join(root, "2026", "11"), day])
     expect(h.registry.titles).toEqual([undefined, undefined, undefined])
     expect((await stat(day)).isDirectory()).toBe(true)
-    expect(h.registry.entries.map((entry) => entry.path)).toEqual([
+    expect(
+      h.registry.entries.map((entry) =>
+        h.registry.environments.mainDirectory(entry.defaultEnvironmentId),
+      ),
+    ).toEqual([
       await realpath(day),
       await realpath(join(root, "2026", "11")),
       await realpath(join(root, "2026")),

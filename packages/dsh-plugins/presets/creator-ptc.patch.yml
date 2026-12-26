@@ -1,5 +1,5 @@
 # Agent preset "Creator (PTC)": the shipped Creator preset (`cordis`) with PTC
-# tool execution. Copied verbatim from @deepseek-ai/dsh-web-app 0.3.0-rc.5
+# tool execution. Copied verbatim from @deepseek-ai/dsh-web-app 0.4.0-rc.1
 # presets/cordis.patch.yml; the only addition is the `tool-registry-ptc` row
 # before `present`, placed as in the shipped PTC preset. A preset cannot
 # inherit from another, so the child list is restated in full. Re-copy the list
@@ -20,6 +20,8 @@
               prefix: >-
                 You are a coding agent powered by the {{model}} model.
                 You help the user customize DeepSeek Harness itself.
+          - id: progress-updates
+            name: "@deepseek-ai/dsh-progress-updates"
           - id: agent-instructions
             name: "@deepseek-ai/dsh-agent-instructions"
             config:
@@ -84,34 +86,22 @@
                   thresholdChars: 8192
                   headChars: 4096
                   tailChars: 1024
-          - id: delegation
-            name: cordis:group
-            group: true
-            isolate:
-              workflowEngine: true
+          - id: tool-subagent-control
+            name: "@deepseek-ai/dsh-tool-subagent-control"
             config:
-              - id: tool-subagent-control
-                name: "@deepseek-ai/dsh-tool-subagent-control"
-                config:
-                  interrupt: false
-              - id: tool-subagent
-                name: "@deepseek-ai/dsh-tool-subagent"
-                config:
-                  provider: spawn
-                  toolName: subagent
-                  modelSelection: true
-                  modelDiscovery: true
-              - id: tool-subagent-fork
-                name: "@deepseek-ai/dsh-tool-subagent"
-                config:
-                  provider: fork
-                  toolName: subagent_fork
-              - id: workflow-ptc
-                name: "@deepseek-ai/dsh-workflow-ptc"
-                config:
-                  provider: spawn
-              - id: tool-workflow
-                name: "@deepseek-ai/dsh-tool-workflow"
+              interrupt: false
+          - id: tool-subagent
+            name: "@deepseek-ai/dsh-tool-subagent"
+            config:
+              provider: spawn
+              toolName: subagent
+              modelSelection: true
+              modelDiscovery: true
+          - id: tool-subagent-fork
+            name: "@deepseek-ai/dsh-tool-subagent"
+            config:
+              provider: fork
+              toolName: subagent_fork
           - id: tool-ask-user
             name: "@deepseek-ai/dsh-tool-ask-user"
           - id: tool-todo

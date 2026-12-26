@@ -247,9 +247,9 @@ function createHarness(
       if (typeof dispose === "function") effects.push(dispose)
     },
     get: (name: string) =>
-      name === "remote.notifyPush"
+      name === "remote:notifyPush"
         ? pushRemote
-        : name === "remote.notifyActivity"
+        : name === "remote:notifyActivity"
           ? activityRemote
           : undefined,
     provide: (name: string, value: unknown) => {
@@ -615,7 +615,7 @@ describe("notify client half", () => {
   })
 
   it("injects the Session status service it subscribes to", () => {
-    expect(inject).toContain("uiSession.sessionStatus")
+    expect(inject).toContain("uiSession:sessionStatus")
   })
 
   it("registers the settings section under the notify id", async () => {

@@ -85,7 +85,7 @@ function harness() {
       const dispose = effect()
       if (typeof dispose === "function") effects.push(dispose)
     },
-    get: (name: string) => (name === "remote.claudeUsage" ? remote.claudeUsage : undefined),
+    get: (name: string) => (name === "remote:claudeUsage" ? remote.claudeUsage : undefined),
     slots: {
       inject: (key: string, register: () => () => void) => {
         injected.push(key)

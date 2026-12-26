@@ -19,8 +19,8 @@ import type { SnapshotSource } from "./types"
 
 export const MODEL_NOTICE_SERVICES = [
   "remote",
-  "remote.agentPresets",
-  "remote.session",
+  "remote:agentPresets",
+  "remote:session",
   "sessions",
   "modelDirectories",
 ]

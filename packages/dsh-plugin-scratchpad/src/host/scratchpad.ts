@@ -188,8 +188,16 @@ export class Scratchpad {
   }
 
   private workspaceFor(name: string): WorkspaceLike | undefined {
-    const path = this.pathOf(name)
-    return this.options.registry.list().find((workspace) => workspace.path === path)
+    return this.workspaceAt(this.pathOf(name))
+  }
+
+  private workspaceAt(path: string): WorkspaceLike | undefined {
+    const { registry } = this.options
+    return registry
+      .list()
+      .find(
+        (workspace) => registry.environments.mainDirectory(workspace.defaultEnvironmentId) === path,
+      )
   }
 
   private allArchived(workspace: WorkspaceLike): boolean {
@@ -257,7 +265,7 @@ export class Scratchpad {
   private async registerNew(name: string, sessionId: string): Promise<void> {
     const { registry, registerRoot } = this.options
     const root = this.rootPath()
-    if (registerRoot && !registry.list().some((workspace) => workspace.path === root)) {
+    if (registerRoot && this.workspaceAt(root) === undefined) {
       await registry.create(root)
     }
     const workspace = this.workspaceFor(name) ?? (await registry.create(this.pathOf(name), name))

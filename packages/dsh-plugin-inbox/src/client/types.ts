@@ -154,17 +154,18 @@ export interface UiWorkspace {
   startSession(workspaceId?: string): void
 }
 
+export interface SessionSearchHit {
+  readonly sessionId: SessionId
+  readonly snippet: string
+}
+
+export type SessionSearchFrame =
+  | { readonly type: "matches"; readonly items: readonly SessionSearchHit[] }
+  | { readonly type: "done"; readonly available: boolean }
+
 export interface SessionsService {
-  search(
-    query: string,
+  searchStream(
+    request: { readonly query: string },
     signal: AbortSignal,
-  ): Promise<
-    | {
-        readonly ok: true
-        readonly value: {
-          readonly items: readonly { readonly sessionId: SessionId; readonly snippet: string }[]
-        }
-      }
-    | { readonly ok: false; readonly error: { readonly message: string } }
-  >
+  ): AsyncIterable<SessionSearchFrame>
 }
