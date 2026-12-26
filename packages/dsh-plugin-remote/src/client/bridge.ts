@@ -123,7 +123,7 @@ export class HostPromptBridge implements PromptBridge {
 
 /** The plugin mounts this namespace itself, so an inject would deadlock. */
 function promptRemote(ctx: ClientContext): PromptRemote {
-  const remote = ctx.get("remote.remotePrompt")
+  const remote = ctx.get("remote:remotePrompt")
   if (remote === undefined) throw new Error("The remote prompt stream is not mounted")
   return remote as PromptRemote
 }

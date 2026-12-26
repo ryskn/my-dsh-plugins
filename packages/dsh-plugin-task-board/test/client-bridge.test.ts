@@ -86,7 +86,7 @@ function harness(options: HarnessOptions = {}) {
   }
   const ctx = {
     effect: () => {},
-    get: (name: string) => (name === "remote.taskBoard" ? remote : undefined),
+    get: (name: string) => (name === "remote:taskBoard" ? remote : undefined),
     inject: () => {},
     slots: { inject: () => () => {}, register: () => () => {} },
     locale: { register: () => () => {}, bind: () => (key: string) => key },

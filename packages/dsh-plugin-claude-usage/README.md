@@ -44,6 +44,6 @@ row.
 
 ## Requirements
 
-- DeepSeek Harness `>=0.3.0-rc.1 <0.4.0-0`.
+- DeepSeek Harness `>=0.4.0-alpha.2 <0.5.0-0`.
 - The `claude-subscription` plugin, enabled and logged in.
 - The official Claude Code CLI, as the provider requires.

@@ -128,7 +128,7 @@ function harness(
   }
   const ctx = {
     effect: () => {},
-    get: (name: string) => (name === "remote.claudeUsage" ? remote : undefined),
+    get: (name: string) => (name === "remote:claudeUsage" ? remote : undefined),
     slots: { inject: () => () => {}, register: () => () => {} },
     locale: { register: () => () => {}, bind: () => (key: string) => key },
     remote: { $mount: mount },

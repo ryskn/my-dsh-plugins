@@ -73,8 +73,14 @@ function createContext(options: ContextOptions = {}) {
     },
     workspaceRegistry: {
       get: (workspaceId: string) => {
-        const path = paths.get(workspaceId)
-        return path === undefined ? undefined : { path }
+        return paths.has(workspaceId) ? { defaultEnvironmentId: `env-${workspaceId}` } : undefined
+      },
+      environments: {
+        mainDirectory: (environmentId: string) => {
+          const path = paths.get(environmentId.replace(/^env-/, ""))
+          if (path === undefined) throw new Error(`unknown environment ${environmentId}`)
+          return path
+        },
       },
     },
   }

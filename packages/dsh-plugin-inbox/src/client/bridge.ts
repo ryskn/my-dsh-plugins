@@ -110,7 +110,7 @@ export function createInboxBridge(ctx: BridgeContext, options: BridgeOptions = {
         throw new Error("The inbox bridge is disposed")
       }
       unmount = dispose
-      const remote = ctx.get(`remote.${INBOX_SERVICE}`)
+      const remote = ctx.get(`remote:${INBOX_SERVICE}`)
       if (remote === undefined) throw new Error("The inbox Remote is not mounted")
       return remote as InboxRemote
     })()

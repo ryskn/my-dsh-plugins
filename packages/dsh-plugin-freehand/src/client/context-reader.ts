@@ -61,7 +61,7 @@ export function createContextReader(
         throw new Error("freehand: the context reader is closed")
       }
       unmount = dispose
-      const found = get(`remote.${CONTEXT_SERVICE}`)
+      const found = get(`remote:${CONTEXT_SERVICE}`)
       if (found === undefined) throw new Error(`freehand: remote.${CONTEXT_SERVICE} is not mounted`)
       return found as ContextNamespace
     })()

@@ -41,7 +41,7 @@ import { progressProjection } from "./progress"
 import { registerPrompt, shadowAgentContexts } from "./prompt"
 import { FreehandToolRegistry, type ToolBindings } from "./registry"
 import { repliesProjection } from "./replies"
-import { EditHistory, handleRequestError, pendingEdit, type RevertPorts } from "./revert"
+import { EditHistory, handleRequestFinish, pendingEdit, type RevertPorts } from "./revert"
 import { SandboxNotices } from "./sandbox"
 import { SerialQueue } from "./serial"
 import {
@@ -185,12 +185,12 @@ export async function wireAgentEntry(
     if (frame.outcome.eventType !== "assistant/message") return
     wiring.reverts.clear(agent.session.id)
   })
-  ctx.on("agent/request-error", ({ agent, failure }, next) => {
-    const action = handleRequestError(
+  ctx.on("agent/request-finish", ({ agent, reason }, next) => {
+    const action = handleRequestFinish(
       wiring.reverts,
       agent.session,
       revertPorts(wiring, agent.session),
-      failure,
+      reason,
     )
     return action === null ? next() : Promise.resolve(action)
   })

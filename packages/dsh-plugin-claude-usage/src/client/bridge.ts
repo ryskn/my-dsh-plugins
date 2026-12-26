@@ -41,7 +41,7 @@ const contribution = {
 
 /** The plugin mounts this namespace itself, so an inject would deadlock. */
 function usageRemote(ctx: ClientContext): UsageRemote {
-  const remote = ctx.get("remote.claudeUsage")
+  const remote = ctx.get("remote:claudeUsage")
   if (remote === undefined) throw new Error("The claudeUsage namespace is not mounted")
   return remote as UsageRemote
 }

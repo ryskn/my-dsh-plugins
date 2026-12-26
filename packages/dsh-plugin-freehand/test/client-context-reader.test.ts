@@ -27,7 +27,7 @@ function fakes(result: unknown) {
       return result
     },
   }
-  const get = (name: string) => (name === "remote.freehandContext" ? namespace : undefined)
+  const get = (name: string) => (name === "remote:freehandContext" ? namespace : undefined)
   return { remote, get, mounted, calls, unmounted: () => unmounted }
 }
 

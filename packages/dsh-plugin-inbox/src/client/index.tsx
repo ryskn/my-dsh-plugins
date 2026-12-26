@@ -9,6 +9,7 @@ import type { RowHandlers } from "./components/SessionRow"
 import { clockLabel } from "./format"
 import { en, ja } from "./i18n"
 import { createInboxMenus, type LabeledPreset, titleOfRow } from "./menus"
+import { collectHits } from "./search"
 import { createClock } from "./state/clock"
 import { createGroups, GROUPS_SERVICE } from "./state/groups"
 import { createModeStore } from "./state/mode"
@@ -33,7 +34,7 @@ export const inject = [
   "uiWorkspace",
   "sessions",
   "contextMenus",
-  "uiSession.sessionStatus",
+  "uiSession:sessionStatus",
 ]
 
 export const NAMESPACE = "inbox"
@@ -188,11 +189,7 @@ export function apply(ctx: ClientContext): void {
     toggleShelf: (shelf) => shelves.toggle(shelf),
     toggleGroup: (group) => shelves.toggleGroup(group),
     showMoreSettled: () => shelves.showMoreSettled(),
-    searchContent: async (query, signal) => {
-      const result = await ctx.sessions.search(query, signal)
-      if (!result.ok) throw new Error(result.error.message)
-      return result.value.items
-    },
+    searchContent: (query, signal) => collectHits(ctx.sessions.searchStream({ query }, signal)),
     clockLabel: formatClock,
   })
   ctx.effect(() => {

@@ -747,17 +747,19 @@ type PreStep = (
   next: () => Promise<PreStepDecision>,
 ) => Promise<PreStepDecision>
 
-type RequestError = (
+type RequestFinish = (
   payload: {
     agent: unknown
-    failure: { status?: number; code: string; message: string }
+    reason:
+      | { kind: "stop" }
+      | { kind: "error"; failure: { status?: number; code: string; message: string } }
     signal: AbortSignal
   },
   next: () => Promise<{ kind: "retry" } | undefined>,
 ) => Promise<{ kind: "retry" } | undefined>
 
-function requestErrorOf(listeners: Map<string, ListenerEntry[]>): RequestError {
-  return listenerOf(listeners, "agent/request-error")?.listener as unknown as RequestError
+function requestFinishOf(listeners: Map<string, ListenerEntry[]>): RequestFinish {
+  return listenerOf(listeners, "agent/request-finish")?.listener as unknown as RequestFinish
 }
 
 function preStepOf(listeners: Map<string, ListenerEntry[]>): PreStep {
@@ -812,10 +814,13 @@ describe("a rejected edited transcript", () => {
     await wireAgentEntry(ctx as never, freehandConfig({}), hostOf(store), null)
     const notes = await adoptEdit(listeners, store, agent, summaryItems())
     expect(notes).toContain("[harness] loaded your edited transcript.json (4 -> 2 items).")
-    const result = await requestErrorOf(listeners)(
+    const result = await requestFinishOf(listeners)(
       {
         agent,
-        failure: { status: 400, code: "BAD_REQUEST", message: "invalid message order" },
+        reason: {
+          kind: "error",
+          failure: { status: 400, code: "BAD_REQUEST", message: "invalid message order" },
+        },
         signal: new AbortController().signal,
       },
       async () => undefined,
@@ -838,10 +843,13 @@ describe("a rejected edited transcript", () => {
     const { ctx, store, listeners, agent } = setup()
     await wireAgentEntry(ctx as never, freehandConfig({}), hostOf(store), null)
     let asked = false
-    const result = await requestErrorOf(listeners)(
+    const result = await requestFinishOf(listeners)(
       {
         agent,
-        failure: { status: 400, code: "BAD_REQUEST", message: "x" },
+        reason: {
+          kind: "error",
+          failure: { status: 400, code: "BAD_REQUEST", message: "x" },
+        },
         signal: new AbortController().signal,
       },
       async () => {
@@ -851,6 +859,24 @@ describe("a rejected edited transcript", () => {
     )
     expect(result).toBeUndefined()
     expect(asked).toBe(true)
+  })
+
+  it("leaves a request that finished without a failure alone", async () => {
+    const { ctx, store, listeners, agent, appended } = setup({ nodes: SUMMARY_EDITED_NODES })
+    await wireAgentEntry(ctx as never, freehandConfig({}), hostOf(store), null)
+    await adoptEdit(listeners, store, agent, summaryItems())
+    const before = appended.length
+    let asked = false
+    const result = await requestFinishOf(listeners)(
+      { agent, reason: { kind: "stop" }, signal: new AbortController().signal },
+      async () => {
+        asked = true
+        return undefined
+      },
+    )
+    expect(result).toBeUndefined()
+    expect(asked).toBe(true)
+    expect(appended).toHaveLength(before)
   })
 
   it("leaves the error alone once a request of the session was accepted", async () => {
@@ -867,10 +893,13 @@ describe("a rejected edited transcript", () => {
       frame: { type: "end", outcome: { kind: "committed", eventType: "assistant/message" } },
     })
     let asked = false
-    await requestErrorOf(listeners)(
+    await requestFinishOf(listeners)(
       {
         agent,
-        failure: { status: 400, code: "BAD_REQUEST", message: "x" },
+        reason: {
+          kind: "error",
+          failure: { status: 400, code: "BAD_REQUEST", message: "x" },
+        },
         signal: new AbortController().signal,
       },
       async () => {

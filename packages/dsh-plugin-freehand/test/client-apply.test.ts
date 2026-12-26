@@ -162,8 +162,8 @@ describe("freehand client half", () => {
     apply(h.ctx)
     expect(h.injected).toEqual([
       ["remote", "sidebarRight", "sidebarRightTabs", "uiConversation"],
-      ["remote", "remote.agentPresets", "remote.session", "sessions", "modelDirectories"],
-      ["configForms", "remote", "remote.models", "remote.agentPresets"],
+      ["remote", "remote:agentPresets", "remote:session", "sessions", "modelDirectories"],
+      ["configForms", "remote", "remote:models", "remote:agentPresets"],
     ])
   })
 

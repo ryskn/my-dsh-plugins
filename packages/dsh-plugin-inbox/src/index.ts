@@ -54,7 +54,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     capabilities: { contentSearch: false },
   })
   new InboxRemoteService(ctx, createInboxApi(service))
-  ctx.inject(["sessionQuery"], (child) =>
+  ctx.inject(["sessionSearch"], (child) =>
     trackContentSearch(child as unknown as ContentSearchScope, service),
   )
 }

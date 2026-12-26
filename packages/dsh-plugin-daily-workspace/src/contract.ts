@@ -3,14 +3,14 @@
  *
  * The Workspace registry, the filesystem, the clock, timers, and the log are
  * reached through these narrow ports, so the logic runs in tests without a
- * Harness and a DSH upgrade only touches the adapters in `index.ts` and
- * `host/fs.ts`.
+ * Harness and a DSH upgrade only touches the adapters in `index.ts`,
+ * `host/registry.ts`, and `host/fs.ts`.
  */
 
 /** One registered Workspace (`@deepseek-ai/dsh-workspace`). */
 export interface RegisteredWorkspace {
   readonly id: string
-  /** Canonical directory path. */
+  /** Main directory of the environment the Workspace owns. */
   readonly path: string
 }
 

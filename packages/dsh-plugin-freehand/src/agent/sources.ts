@@ -1,6 +1,6 @@
 import type { ContextFormed } from "@deepseek-ai/dsh-llm"
 
-declare module "@deepseek-ai/dsh-llm" {
+declare module "@deepseek-ai/dsh-llm/types" {
   interface MessageSourceMap {
     "freehand-edit": { kind: "freehand-edit" } & ContextFormed
     "freehand-context": { kind: "freehand-context" } & ContextFormed

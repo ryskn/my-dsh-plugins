@@ -16,7 +16,8 @@ import type { HeaderLike, RegistryLike, WorkspaceLike } from "../src/host/types"
 
 class FakeWorkspace implements WorkspaceLike {
   readonly id: string
-  readonly path: string
+  readonly defaultEnvironmentId: string
+  readonly directory: string
   readonly title: string | undefined
   ids: string[] = []
   private readonly headerOf: (id: string) => HeaderLike | undefined
@@ -28,7 +29,8 @@ class FakeWorkspace implements WorkspaceLike {
     headerOf: (id: string) => HeaderLike | undefined,
   ) {
     this.id = id
-    this.path = path
+    this.defaultEnvironmentId = `env-${id}`
+    this.directory = path
     this.title = title
     this.headerOf = headerOf
   }
@@ -39,11 +41,7 @@ class FakeWorkspace implements WorkspaceLike {
 
   async attachSession(sessionId: string): Promise<void> {
     if (this.ids.includes(sessionId)) return
-    const cwd = this.headerOf(sessionId)?.cwd
-    // The real registry refuses a Session whose directory is not this Workspace's.
-    if (cwd === undefined || !existsSync(cwd) || realpathSync(cwd) !== this.path) {
-      throw new Error(`cwd of ${sessionId} does not resolve to ${this.path}`)
-    }
+    if (this.headerOf(sessionId) === undefined) throw new Error(`unknown session ${sessionId}`)
     this.ids.unshift(sessionId)
   }
 }
@@ -52,6 +50,15 @@ class FakeRegistry implements RegistryLike {
   workspaces: FakeWorkspace[] = []
   archivedSessionIds: string[] = []
   deleted: string[] = []
+  readonly environments = {
+    mainDirectory: (environmentId: string): string => {
+      const owner = this.workspaces.find(
+        (workspace) => workspace.defaultEnvironmentId === environmentId,
+      )
+      if (owner === undefined) throw new Error(`unknown environment ${environmentId}`)
+      return owner.directory
+    },
+  }
   private next = 1
   private readonly headerOf: (id: string) => HeaderLike | undefined
 
@@ -65,7 +72,7 @@ class FakeRegistry implements RegistryLike {
 
   async create(path: string, title?: string): Promise<FakeWorkspace> {
     const canonical = realpathSync(path)
-    const existing = this.workspaces.find((workspace) => workspace.path === canonical)
+    const existing = this.workspaces.find((workspace) => workspace.directory === canonical)
     if (existing !== undefined) return existing
     const workspace = new FakeWorkspace(`ws-${this.next++}`, canonical, title, this.headerOf)
     this.workspaces.unshift(workspace)
@@ -81,7 +88,7 @@ class FakeRegistry implements RegistryLike {
   }
 
   at(path: string): FakeWorkspace | undefined {
-    return this.workspaces.find((workspace) => workspace.path === path)
+    return this.workspaces.find((workspace) => workspace.directory === path)
   }
 }
 
@@ -192,7 +199,7 @@ describe("creating a scratch", () => {
     h.pad.onSessionStarted("s1", "startup")
     await h.pad.idle()
 
-    expect(h.registry.workspaces.map((workspace) => workspace.path)).toEqual([join(root, "a")])
+    expect(h.registry.workspaces.map((workspace) => workspace.directory)).toEqual([join(root, "a")])
   })
 
   it("ignores the root, other directories, subagents, resumes and registered scratches", async () => {
@@ -210,7 +217,7 @@ describe("creating a scratch", () => {
     h.pad.onSessionStarted("resumed", "resume")
     await h.pad.idle()
 
-    expect(h.registry.workspaces.map((workspace) => workspace.path)).toEqual([
+    expect(h.registry.workspaces.map((workspace) => workspace.directory)).toEqual([
       join(root, "existing"),
     ])
     expect(h.registry.at(join(root, "existing"))?.sessionIds).toEqual(["old"])

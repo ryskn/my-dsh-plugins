@@ -1,6 +1,6 @@
 import { type ContextFormed, createUserMessage, type UserMessage } from "@deepseek-ai/dsh-llm"
 
-declare module "@deepseek-ai/dsh-llm" {
+declare module "@deepseek-ai/dsh-llm/types" {
   interface MessageSourceMap {
     restart: { kind: "restart" } & ContextFormed
   }

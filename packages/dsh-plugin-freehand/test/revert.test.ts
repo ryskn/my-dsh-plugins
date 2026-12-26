@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import type { RevertPorts, UndoPlan } from "../src/agent/revert"
 import {
   EditHistory,
-  handleRequestError,
+  handleRequestFinish,
   pendingEdit,
   recoverRejectedEdit,
   revertInputs,
@@ -234,17 +234,30 @@ describe("recovering from a rejected edit", () => {
   })
 })
 
-describe("request error handling", () => {
+describe("request finish handling", () => {
   it("ignores an error that is not a 400", () => {
     const { ports } = setup()
     const history = new EditHistory()
     history.record("s1", { actions: [], stuck: [] })
     expect(
-      handleRequestError(history, { id: "s1" } as never, ports, {
-        status: 500,
-        code: "X",
-        message: "x",
+      handleRequestFinish(history, { id: "s1" } as never, ports, {
+        kind: "error",
+        failure: {
+          status: 500,
+          code: "X",
+          message: "x",
+        },
       }),
+    ).toBeNull()
+    expect(history.take("s1")).not.toBeNull()
+  })
+
+  it("ignores a request that finished without a failure", () => {
+    const { ports } = setup()
+    const history = new EditHistory()
+    history.record("s1", { actions: [], stuck: [] })
+    expect(
+      handleRequestFinish(history, { id: "s1" } as never, ports, { kind: "tool-calls" }),
     ).toBeNull()
     expect(history.take("s1")).not.toBeNull()
   })
@@ -253,10 +266,13 @@ describe("request error handling", () => {
     const { ports } = setup()
     const history = new EditHistory()
     expect(
-      handleRequestError(history, { id: "s1" } as never, ports, {
-        status: 400,
-        code: "X",
-        message: "x",
+      handleRequestFinish(history, { id: "s1" } as never, ports, {
+        kind: "error",
+        failure: {
+          status: 400,
+          code: "X",
+          message: "x",
+        },
       }),
     ).toBeNull()
   })
@@ -266,9 +282,12 @@ describe("request error handling", () => {
     const history = new EditHistory()
     history.record("s1", { actions: [], stuck: [] })
     expect(
-      handleRequestError(history, { id: "s1" } as never, ports, {
-        code: "INVALID_REQUEST",
-        message: '400: {"message":"invalid message order"}',
+      handleRequestFinish(history, { id: "s1" } as never, ports, {
+        kind: "error",
+        failure: {
+          code: "INVALID_REQUEST",
+          message: '400: {"message":"invalid message order"}',
+        },
       }),
     ).toEqual({ kind: "retry" })
   })
@@ -278,9 +297,12 @@ describe("request error handling", () => {
     const history = new EditHistory()
     history.record("s1", { actions: [], stuck: [] })
     expect(
-      handleRequestError(history, { id: "s1" } as never, ports, {
-        code: "SERVER",
-        message: "500: the server failed",
+      handleRequestFinish(history, { id: "s1" } as never, ports, {
+        kind: "error",
+        failure: {
+          code: "SERVER",
+          message: "500: the server failed",
+        },
       }),
     ).toBeNull()
   })
@@ -300,10 +322,13 @@ describe("request error handling", () => {
       stuck: [],
     })
     expect(
-      handleRequestError(history, { id: "s1" } as never, ports, {
-        status: 400,
-        code: "X",
-        message: "x",
+      handleRequestFinish(history, { id: "s1" } as never, ports, {
+        kind: "error",
+        failure: {
+          status: 400,
+          code: "X",
+          message: "x",
+        },
       }),
     ).toEqual({ kind: "retry" })
     expect(history.take("s1")).toBeNull()

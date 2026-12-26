@@ -25,18 +25,20 @@ export async function apply(ctx: Context, config: PluginConfig): Promise<void> {
   const tools = selectTools(await loadUpstreamTools())
   registerPlaywrightTools(ctx, sessions, tools, resolved.maxOutputBytes)
 
-  const dispose = (sessionId: string): void => {
-    void sessions.disposeSession(sessionId).catch((error: unknown) => {
+  const dispose = async (sessionId: string): Promise<void> => {
+    try {
+      await sessions.disposeSession(sessionId)
+    } catch (error) {
       ctx.logger.warn(
         `playwright: could not dispose the browser of session ${sessionId}: ${String(error)}`,
       )
-    })
+    }
   }
   ctx.on("session/disposed", (session) => {
-    dispose(session.id)
+    void dispose(session.id)
   })
-  ctx.on("workspace/session-stop", ({ sessionId }) => {
-    dispose(sessionId)
+  ctx.on("workspace/session-stop", async ({ sessionIds }) => {
+    await Promise.all(sessionIds.map(dispose))
   })
 
   ctx.effect(

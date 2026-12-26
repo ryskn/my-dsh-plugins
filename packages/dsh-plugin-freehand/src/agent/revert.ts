@@ -1,7 +1,8 @@
-import type { RequestErrorAction } from "@deepseek-ai/dsh-agent"
+import type { RequestFinishAction } from "@deepseek-ai/dsh-agent"
 import type {} from "@deepseek-ai/dsh-compaction"
 import type {
   ContentBlock,
+  FinishReason,
   LlmFailure,
   Message,
   MessageSource,
@@ -133,12 +134,14 @@ export function recoverRejectedEdit(
   }
 }
 
-export function handleRequestError(
+export function handleRequestFinish(
   history: EditHistory,
   session: Pick<Session, "id">,
   ports: RevertPorts,
-  failure: LlmFailure,
-): RequestErrorAction | null {
+  reason: FinishReason,
+): RequestFinishAction | null {
+  if (reason.kind !== "error" && reason.kind !== "aborted") return null
+  const { failure } = reason
   if (statusOf(failure) !== 400) return null
   const window = history.take(session.id)
   if (window === null) return null

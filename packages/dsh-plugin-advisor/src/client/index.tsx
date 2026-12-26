@@ -5,7 +5,7 @@ import { en, ja } from "./i18n"
 import { SettingsPage } from "./SettingsPage"
 import type { AdvisorFormValues, ClientContext, HostModelEvent } from "./types"
 
-export const inject = ["slots", "locale", "configForms", "remote", "remote.models"]
+export const inject = ["slots", "locale", "configForms", "remote", "remote:models"]
 
 const SECTION_ORDER = 64
 

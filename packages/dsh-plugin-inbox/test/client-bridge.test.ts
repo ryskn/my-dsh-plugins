@@ -75,7 +75,7 @@ function harness() {
   }
   const ctx: BridgeContext = {
     remote: { $mount: mount },
-    get: (name) => (name === "remote.inbox" ? remote : undefined),
+    get: (name) => (name === "remote:inbox" ? remote : undefined),
   }
   return { ctx, mount, unmount, remote, streams }
 }

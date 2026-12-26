@@ -5,7 +5,7 @@ apps do: click **Edit** under the message, change the text in the dialog, and
 send. The conversation restarts from just before that message with the edited
 text.
 
-Requires DeepSeek Harness 0.3.0-rc.1 or a newer 0.3 release. The action lives
+Requires DeepSeek Harness `>=0.4.0-alpha.2 <0.5.0-0`. The action lives
 in the `conversation.chat.user-actions` slot, which 0.3.0-rc.1 adds.
 
 Install just this plugin:
@@ -75,8 +75,7 @@ can be unarchived. The new session has a new id and URL.
   delete a session.
 - Renaming the fork pins its title, as a manual rename does, so it is no
   longer generated automatically.
-- Needs DSH 0.3.0-rc.1 or a newer 0.3 release. On an older Harness the
-  `user-actions` slot does not exist, so no Edit action is rendered.
+- Needs DSH `>=0.4.0-alpha.2 <0.5.0-0`.
 - English only.
 
 ## How it works

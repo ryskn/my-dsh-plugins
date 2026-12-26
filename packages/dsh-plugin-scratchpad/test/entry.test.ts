@@ -63,7 +63,11 @@ describe("host half", () => {
       },
       get: () => undefined,
       waterfall: async () => [],
-      workspaceRegistry: { list: () => [], archivedSessionIds: [] },
+      workspaceRegistry: {
+        list: () => [],
+        archivedSessionIds: [],
+        environments: { mainDirectory: () => "" },
+      },
       sessionPersistence: { list: async () => [] },
       sessions: { get: () => undefined, list: () => [] },
     }

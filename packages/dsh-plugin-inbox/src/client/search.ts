@@ -1,6 +1,6 @@
 import { matchesQuery, normalizeQuery } from "../domain/search"
 import type { SessionId } from "../shared/model"
-import type { SessionListState, SessionStatusSnapshot } from "./types"
+import type { SessionListState, SessionSearchFrame, SessionStatusSnapshot } from "./types"
 import { type InboxRow, type InboxView, rowsInOrder } from "./view-model"
 
 export interface ContentHit {
@@ -17,6 +17,21 @@ export function contentQuery(query: string, enabled: boolean): string | null {
   const trimmed = query.trim()
   if (!enabled || trimmed === "") return null
   return trimmed
+}
+
+export async function collectHits(
+  frames: AsyncIterable<SessionSearchFrame>,
+): Promise<readonly ContentHit[]> {
+  const hits: ContentHit[] = []
+  for await (const frame of frames) {
+    if (frame.type === "matches") {
+      for (const { sessionId, snippet } of frame.items) hits.push({ sessionId, snippet })
+      continue
+    }
+    if (!frame.available) throw new Error("Message search is not available on this Host.")
+    return hits
+  }
+  throw new Error("The message search ended before it was complete.")
 }
 
 export function searchRows(

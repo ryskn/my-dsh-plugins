@@ -21,7 +21,7 @@ export const inject = [
   "configForms",
   "sessions",
   "remote",
-  "remote.session",
+  "remote:session",
   "modelDirectories",
 ]
 
@@ -79,13 +79,13 @@ export function apply(ctx: ClientContext): void {
   // shipped selector can render, so the picker saves the selection itself
   // while `@deepseek-ai/dsh-agent-team` offers its remote face.
   const team = createTeamModeStore()
-  ctx.inject(["remote", "remote.agentTeams"], (scope) => {
+  ctx.inject(["remote", "remote:agentTeams"], (scope) => {
     scope.effect(() => team.connect(scope.remote.agentTeams), "model-picker: agent teamwork")
   })
 
   const fastMode = createFastModeStore()
-  ctx.inject(["remote", "remote.claudeSubscriptionFastMode"], (scope) => {
-    const remote = scope.get("remote.claudeSubscriptionFastMode")
+  ctx.inject(["remote", "remote:claudeSubscriptionFastMode"], (scope) => {
+    const remote = scope.get("remote:claudeSubscriptionFastMode")
     if (!isFastModeRemote(remote)) return
     scope.effect(() => fastMode.connect(remote), "model-picker: fast mode")
   })

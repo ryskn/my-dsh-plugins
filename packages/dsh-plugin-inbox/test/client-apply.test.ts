@@ -53,7 +53,12 @@ function harness() {
       getLocale: () => ({ active: "en", locales: [], revision: 1 }),
     },
     uiWorkspace: { openSession: vi.fn(), startSession: vi.fn() },
-    sessions: { search: vi.fn() },
+    sessions: {
+      searchStream: vi.fn(async function* () {
+        yield { type: "matches", items: [{ sessionId: "s1", snippet: "hit" }] }
+        yield { type: "done", available: true }
+      }),
+    },
     contextMenus: {
       register: (contribution: Contribution) => {
         menus.push(contribution.id)
@@ -103,6 +108,21 @@ describe("client apply", () => {
     expect(browser?.options.children).toBeUndefined()
   })
 
+  it("reads message hits from the search stream of the sessions service", async () => {
+    const h = harness()
+    apply(h.ctx as never)
+    const [browser] = active(h, "sidebar.workspaces")
+    if (browser === undefined) throw new Error("expected the inbox browser")
+    const injected = (browser.options.inject as () => Record<string, unknown>)()
+    const search = injected.searchContent as (
+      query: string,
+      signal: AbortSignal,
+    ) => Promise<unknown>
+    const signal = new AbortController().signal
+    await expect(search("hook", signal)).resolves.toEqual([{ sessionId: "s1", snippet: "hit" }])
+    expect(h.ctx.sessions.searchStream).toHaveBeenCalledWith({ query: "hook" }, signal)
+  })
+
   it("registers the view toggle apart from the browser", () => {
     const h = harness()
     apply(h.ctx as never)
@@ -142,7 +162,7 @@ describe("client apply", () => {
   })
 
   it("injects the Session status table the shipped hook needs", () => {
-    expect(inject).toContain("uiSession.sessionStatus")
+    expect(inject).toContain("uiSession:sessionStatus")
   })
 
   it("builds snooze times with the active locale id", () => {

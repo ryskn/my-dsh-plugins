@@ -112,8 +112,8 @@ describe("settings page wiring", () => {
     expect(SETTINGS_SERVICES).toEqual([
       "configForms",
       "remote",
-      "remote.models",
-      "remote.agentPresets",
+      "remote:models",
+      "remote:agentPresets",
     ])
   })
 

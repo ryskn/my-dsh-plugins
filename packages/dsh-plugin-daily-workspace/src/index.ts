@@ -1,9 +1,10 @@
 import { homedir } from "node:os"
 import type { Context } from "@deepseek-ai/cordis"
 import z from "@deepseek-ai/schemastery"
-import type { ClockPort, LoggerPort, TimerPort, WorkspaceRegistryPort } from "./contract"
+import type { ClockPort, LoggerPort, TimerPort } from "./contract"
 import { nodeFs } from "./host/fs"
 import { registerDailyWorkspace } from "./host/register"
+import { createWorkspaceRegistryPort, type HostWorkspaceRegistry } from "./host/registry"
 import { startDailySchedule } from "./host/schedule"
 import { DEFAULT_ROOT, resolveRoot } from "./shared/paths"
 
@@ -25,7 +26,7 @@ export interface DailyWorkspaceConfig {
 }
 
 interface HostServices {
-  readonly workspaceRegistry: WorkspaceRegistryPort
+  readonly workspaceRegistry: HostWorkspaceRegistry
 }
 
 /**
@@ -53,8 +54,8 @@ export function apply(ctx: Context, config: DailyWorkspaceConfig): void {
       return () => clearTimeout(handle)
     },
   }
-  const run = (date: Date) =>
-    registerDailyWorkspace({ root, registry: services.workspaceRegistry, fs: nodeFs, logger }, date)
+  const registry = createWorkspaceRegistryPort(services.workspaceRegistry)
+  const run = (date: Date) => registerDailyWorkspace({ root, registry, fs: nodeFs, logger }, date)
 
   ctx.effect(() => startDailySchedule({ clock, timer, logger, run }), "daily-workspace: schedule")
 }

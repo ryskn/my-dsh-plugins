@@ -11,7 +11,6 @@ import type {
   ProjectResolver,
   SessionDirectoryPort,
   TaskBoardService,
-  WorkspaceEntry,
 } from "./host/contract"
 import { TASK_BOARD_DOMAIN } from "./host/domain"
 import { createNodeFileSystem } from "./host/node-fs"
@@ -21,6 +20,7 @@ import { createTaskBoardService } from "./host/service"
 import { createSessionDirectory, type SessionDirectoryPorts } from "./host/session-directory"
 import { createBoardStore } from "./host/store"
 import { createTaskBoardTool } from "./host/tool"
+import { createWorkspaceDirectory, type HostWorkspaceRegistry } from "./host/workspaces"
 
 export const name = "task-board"
 
@@ -45,10 +45,6 @@ interface StorageDomainLike {
   open(spec: typeof TASK_BOARD_DOMAIN): Promise<OpenDomain>
 }
 
-interface WorkspaceRegistryLike {
-  list(): readonly WorkspaceEntry[]
-}
-
 type SessionQueryLike = SessionDirectoryPorts["sessionQuery"]
 
 type WorkingDirectoryLike = SessionDirectoryPorts["workingDirectory"] & {
@@ -70,7 +66,7 @@ interface HostServices {
   readonly tools: ToolsLike
   readonly commands: CommandsLike
   readonly storageDomain: StorageDomainLike
-  readonly workspaceRegistry: WorkspaceRegistryLike
+  readonly workspaceRegistry: HostWorkspaceRegistry
   readonly sessionQuery: SessionQueryLike
   readonly workingDirectory: WorkingDirectoryLike
   readonly agents: AgentsLike
@@ -84,7 +80,7 @@ export async function apply(ctx: Context): Promise<void> {
 
   const store = createBoardStore(domain.table("boards"), domain.table("cards"))
   const resolver: ProjectResolver = createProjectResolver(
-    { list: () => services.workspaceRegistry.list() },
+    createWorkspaceDirectory(services.workspaceRegistry),
     createNodeFileSystem(),
   )
   const service: TaskBoardService = createTaskBoardService({

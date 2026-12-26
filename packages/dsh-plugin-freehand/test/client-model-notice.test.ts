@@ -91,7 +91,7 @@ function fakeScope() {
       run()
     },
     get: (name) =>
-      name === "remote.freehandModelPolicy"
+      name === "remote:freehandModelPolicy"
         ? {
             read: async () => {
               policyReads += 1
@@ -167,8 +167,8 @@ describe("model notice wiring", () => {
   it("needs the session, model and preset services", () => {
     expect(MODEL_NOTICE_SERVICES).toEqual([
       "remote",
-      "remote.agentPresets",
-      "remote.session",
+      "remote:agentPresets",
+      "remote:session",
       "sessions",
       "modelDirectories",
     ])

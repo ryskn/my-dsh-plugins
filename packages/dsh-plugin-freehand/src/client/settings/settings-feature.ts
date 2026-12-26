@@ -11,7 +11,7 @@ import type { FieldId } from "./fields"
 import { createSettingsForm, type SettingsFormState, type SettingsScope } from "./form-controller"
 import { SettingsPage } from "./SettingsPage"
 
-export const SETTINGS_SERVICES = ["configForms", "remote", "remote.models", "remote.agentPresets"]
+export const SETTINGS_SERVICES = ["configForms", "remote", "remote:models", "remote:agentPresets"]
 
 export const ROW_CONFIG_SLOT = "plugins.row.config"
 

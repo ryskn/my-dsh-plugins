@@ -31,7 +31,8 @@ interface PresetRosterLike {
 }
 
 interface WorkspaceRegistryLike {
-  get(workspaceId: string): { path: string } | undefined
+  get(workspaceId: string): { readonly defaultEnvironmentId: string } | undefined
+  readonly environments: { mainDirectory(environmentId: string): string }
 }
 
 interface SessionLike {
@@ -78,7 +79,11 @@ export async function apply(ctx: Context): Promise<void> {
     scope: createCreateScope(),
     roster: services.agentPresets,
     workspaces: {
-      pathOf: (workspaceId) => services.workspaceRegistry.get(workspaceId)?.path,
+      pathOf: (workspaceId) => {
+        const workspace = services.workspaceRegistry.get(workspaceId)
+        if (workspace === undefined) return undefined
+        return services.workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)
+      },
     },
     sessions: {
       factsOf: (sessionId) => services.sessions.get(sessionId)?.header,

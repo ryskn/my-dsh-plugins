@@ -179,7 +179,7 @@ export function createTaskBoardBridge(
         throw new Error("The task board bridge is disposed")
       }
       unmount = dispose
-      const remote = ctx.get(`remote.${TASK_BOARD_SERVICE}`)
+      const remote = ctx.get(`remote:${TASK_BOARD_SERVICE}`)
       if (remote === undefined) throw new Error("The task board Remote is not mounted")
       return remote as TaskBoardRemote
     })()
